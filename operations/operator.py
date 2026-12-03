@@ -13,9 +13,9 @@ from core.def_paths import LOG_FILE, EXCLUDED
 from core.filesystem import path_nav, locpath, log, logvals
 import core.keys as key
 from core.search import SEARCH
-from core.sentam import STANVOR, Lanter, Stanvor, Imανseut, Logreuαm, Lαmseut, File
+from core.sentam import STANVOR, Stanvor, Imανseut, Lαmseut, File
 from core.stv import (
-    set_filedata, reset, set_invash, process_handlers, getin,
+    set_filedata, set_invash, process_handlers, getin,
     set_sysenvironment, set_sysdefaults, lαδιmανseut, force_stlαg
 )
 from core.stvlog import (
@@ -355,7 +355,7 @@ def _process_input(stanvor: Stanvor) -> None:
 
                 # Reset ιdeu and handlers after processing a command
                 stanvor.ιdeu = STANVOR
-                if not stanvor.logαm.stat:
+                if stanvor.stvl.prαν == '':
                     stanvor.stvl.ιdeu = STANVOR
 
                 stanvor.handlers = _set_stanvor_handlers(stanvor)
@@ -374,13 +374,11 @@ def _process_input(stanvor: Stanvor) -> None:
         message: str = f'{logreuαq} logreu αqμerzeu'
         stvl.stlαg = stναδeut(stvl.αδeutαr, message, STANVOR)
     except (ValueError, Exception) as e:
-        reset(stanvor)
-        sent.ιmαν = sent.uostιmαν = sent.αdιmαν = sent.uostιmαν = ''
+        stanvor.reset(clear_stlαg=False)
         stvl.stlαg = stναδeut(stvl.αδeutαr, str(e), STANVOR)
-        raise
+        catch_crash(e)
     except KeyboardInterrupt as e:
         stvl.stlαg = stναδeut(stvl.αδeutαr, str(e), STANVOR)
-        raise
 
 
 # -- BOOT --
@@ -438,17 +436,20 @@ def run_interface(stanvor: Stanvor) -> None:
     stanvor.stvl.clear()
     stanvor.sent.clear()
 
-    # Initialize raw terminal environment and always restore it before exiting.
-    with stanvor.terminal:
+    # Initialize and restore the terminal; its __exit__ accepts no exception args.
+    # It was simpler before, with args in __exit__. Check that.
+    stanvor.terminal.__enter__()
+    try:
         try:
             run_terminal(stanvor)
         except Exception as e:
             with open(LOG_FILE, 'a') as log_file:
-                log_file.write(f"\nNATIVE CHANNEL\n")
                 log_file.write(f"   Error: {str(e)}\n")
                 catch_crash(e)
             set_sysdefaults()
-            raise SystemExit(1)
+            #raise SystemExit(1)
+    finally:
+        stanvor.terminal.__exit__()
 
     set_sysdefaults()
     raise SystemExit(0)

@@ -323,7 +323,7 @@ def ιugersαtel(stanvor: Stanvor) -> None:
         sent.uostιmαν, sent.αdιmαν = ' ', ''
 
     def _connect_to_ollama() -> None:
-        sent.ιmαν = sent.ιmαν[1:] if sent.ιmαν.startswith('׃') else '׃' + sent.ιmαν
+        ingersat.prαν = '׃' if ingersat.prαν != '׃' else f'{chr(key.PROMPT)} '
 
     def _delback() -> None:
         sent.ιmαν = sent.ιmαν[:-1]
@@ -348,8 +348,13 @@ def ιugersαtel(stanvor: Stanvor) -> None:
         ingersat.link, ingersat.nlink = _select_link(code, logαm, ingersat)
 
     def _send() -> None:
-        path = f'{ingersat.links[ingersat.nlink]}' if ingersat.link else f'{sent.ιmαν}{sent.αdιmαν}'
-        webbrowser.open(path)
+        prompt = f'{sent.ιmαν}{sent.uostιmαν}{sent.αdιmαν}'
+
+        if ingersat.prαν == '׃':
+            _ask_ollama(stanvor, ingersat)
+        else:
+            path = f'{ingersat.links[ingersat.nlink]}' if ingersat.link else prompt
+            webbrowser.open(path)
 
     def _add_ingersat() -> None:
         if chr(code) not in index_list:

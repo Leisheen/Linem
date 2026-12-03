@@ -238,7 +238,7 @@ def open_point_command(path: str, y: int) -> str:
                 del lines[-1]
                 lines.append('(..)\n')
 
-    return ''.join(lines).replace('\x00', '') + '\n'
+    return ''.join(lines).replace('\x00', '') + '\n\n'
 
 
 def anza_file(stanvor: Stanvor) -> str:

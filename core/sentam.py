@@ -33,6 +33,11 @@ class ScreenBuffer:
             ]
         self.pointer: list[int] = [0, 0]
 
+    def clear_line(self, ypos: int):
+        if 0 <= ypos < self.height:
+            self.buffer[ypos] = [(" ", None, None) for _ in range(self.width)]
+            self.move(0, ypos)
+
     def reset(self):
         self.old_buffer = [
             [(None, None, None) for _ in range(self.width)]
@@ -139,7 +144,6 @@ class ScreenBuffer:
                 else:
                     output.append("\x1b[49m") # Reset background
             return bg
-
 
         for ypos in range(self.height):
             for xpos in range(self.width):
@@ -431,5 +435,24 @@ class Stanvor:
     handlers: tuple = field(default_factory=tuple)
     wifi_on: str = 'enable' if os.name == 'nt' else 'on'
     gcal_creds: str = ''
+
+    def reset(self, clear_stlαg: bool = True):
+        self.stvl.clear(clear_stlαg)
+        self.sent.clear()
+        self.vsent.clear()
+        self.audio.clear()
+        self.logαm = Logreuαm()
+        self.filedata.clear()
+        self.srch = Search()
+        self.alarm = Alarm()
+
+        # Old reset code, commented out for reference
+        #self.ιdeu = STANVOR
+        #self.sent.clear()
+        #self.stvl.clear(clear_stlαg)
+        #self.filedata.clear()
+        #self.logαm.stat = False
+        #self.srch.on = False
+        #self.logαm.nlog = 0
 
 # ❯│׃'

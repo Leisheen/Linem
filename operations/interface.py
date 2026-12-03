@@ -9,6 +9,7 @@ from operations.tag import tαg
 # -- MENU --
 def set_sentam(stanvor: Stanvor, **kwargs: Any) -> bool:
     """Boolean menu to set seutαm values."""
+
     while True:
         lαδιmανseut(stanvor)
 
@@ -19,8 +20,17 @@ def set_sentam(stanvor: Stanvor, **kwargs: Any) -> bool:
         if tkey == ENTER:
             return True
 
-        if kwargs:
-            if 'upper' in kwargs:
-                stanvor.sent = tαg(tkey, char, stanvor, upper=True)
-        else:
+        if not kwargs:
             stanvor.sent = tαg(tkey, char, stanvor)
+            continue
+
+        if 'upper' in kwargs:
+            stanvor.sent = tαg(tkey, char, stanvor, upper=kwargs['upper'])
+
+        if 'handlers' in kwargs:
+            handlers = kwargs['handlers']
+            if not isinstance(handlers, dict):
+                return False
+            if tkey in handlers:
+                handlers[tkey]()
+                return True

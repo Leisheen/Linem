@@ -12,17 +12,49 @@ IS_WINDOWS: bool = (os.name == 'nt')
 kernel32 = ctypes.windll.kernel32
 user32 = ctypes.windll.user32
 
+# Keep Win32 handles pointer-sized and define argument types so ctypes does
+# not truncate them to its default C ``int`` on 64-bit Windows.
+kernel32.GetConsoleWindow.restype = wintypes.HWND
+kernel32.GetConsoleWindow.argtypes = []
+kernel32.GetStdHandle.restype = wintypes.HANDLE
+kernel32.GetStdHandle.argtypes = [wintypes.DWORD]
+kernel32.GetConsoleMode.restype = wintypes.BOOL
+kernel32.GetConsoleMode.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+kernel32.SetConsoleMode.restype = wintypes.BOOL
+kernel32.SetConsoleMode.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+kernel32.GetNumberOfConsoleInputEvents.restype = wintypes.BOOL
+kernel32.GetNumberOfConsoleInputEvents.argtypes = [
+    wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD),
+]
+kernel32.ReadConsoleInputW.restype = wintypes.BOOL
+kernel32.ReadConsoleInputW.argtypes = [
+    wintypes.HANDLE, ctypes.c_void_p, wintypes.DWORD,
+    ctypes.POINTER(wintypes.DWORD),
+]
+
+user32.GetForegroundWindow.restype = wintypes.HWND
+user32.GetForegroundWindow.argtypes = []
+user32.GetAncestor.restype = wintypes.HWND
+user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
+user32.CreateCursor.restype = wintypes.HANDLE
+user32.CreateCursor.argtypes = [
+    wintypes.HANDLE, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+    ctypes.c_void_p, ctypes.c_void_p,
+]
+user32.LoadCursorFromFileW.restype = wintypes.HANDLE
+user32.LoadCursorFromFileW.argtypes = [wintypes.LPCWSTR]
+user32.SetSystemCursor.restype = wintypes.BOOL
+user32.SetSystemCursor.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+user32.SystemParametersInfoW.restype = wintypes.BOOL
+user32.SystemParametersInfoW.argtypes = [
+    wintypes.UINT, wintypes.UINT, ctypes.c_void_p, wintypes.UINT,
+]
+
 
 # -- STDOUT --
 # Screen
 def get_window():
     """Get window object."""
-    # 64-bit safe handle types
-    kernel32.GetConsoleWindow.restype = wintypes.HWND
-    user32.GetForegroundWindow.restype = wintypes.HWND
-    user32.GetAncestor.restype = wintypes.HWND
-    user32.GetAncestor.argtypes = [wintypes.HWND, wintypes.UINT]
-
     GA_ROOTOWNER: int = 3
 
     hwnd = kernel32.GetConsoleWindow()
@@ -77,11 +109,6 @@ def _hide_pointer() -> None:
 
 def set_syspointer() -> None:
     """Hide mouse pointer if Stαuνor is active."""
-    user32.LoadCursorFromFileW.restype = wintypes.HANDLE
-    user32.LoadCursorFromFileW.argtypes = [wintypes.LPCWSTR]
-    user32.CreateCursor.restype = wintypes.HANDLE
-    user32.SetSystemCursor.argtypes = [wintypes.HANDLE, wintypes.DWORD]
-
     if window_is_active():
         _hide_pointer()
     else:
@@ -150,7 +177,7 @@ def enable_ansi() -> None:
     # so manually create a C-compatible unsigned 32-bit integer (unsigned long)
     # The next Windows function we call expects to write data into a memory address.
     # This empty variable acts as an empty container to hold that data.
-    mode = ctypes.c_ulong()
+    mode = wintypes.DWORD()
 
     # CURRENT CONSOLE SETTINGS
     # GetConsoleMode looks at the terminal handle, checks its current settings,
@@ -173,7 +200,7 @@ def enable_ansi() -> None:
 
 
 def set_input(self) -> None:
-    self.in_handle = kernel32.GetStdHandle(STD_INPUT_HANDLE)
+    self.in_handle = kernel32.GetStdHandle(wintypes.DWORD(STD_INPUT_HANDLE))
     # Save current input mode
     kernel32.GetConsoleMode(self.in_handle, ctypes.byref(self.old_in_mode))
             
@@ -192,12 +219,12 @@ def getkey(self) -> dict[str, Any]:
     #    return ch[0]
     #return 0
 
-    count = ctypes.c_ulong()
+    count = wintypes.DWORD()
     kernel32.GetNumberOfConsoleInputEvents(self.in_handle, ctypes.byref(count))
 
     if count.value > 0:
         record = INPUT_RECORD()
-        num_read = ctypes.c_ulong()
+        num_read = wintypes.DWORD()
         
         # Pull the event from the buffer
         kernel32.ReadConsoleInputW(self.in_handle, ctypes.byref(record), 1, ctypes.byref(num_read))

@@ -6,7 +6,6 @@ import core.keys as nk
 from core.def_paths import INVASH, GCAL, GMAPS
 from core.filesystem import logreu_select
 from core.search import set_search, switch_search
-from core.stv import reset
 
 from logren.gcal import calendar
 
@@ -35,8 +34,8 @@ uprav_funcs: dict[str, Callable] = {
 }
 
 stv_actions: dict[int, Callable] = {
-    nk.ESC:          lambda stanvor: reset(stanvor),
-    nk.SHF_PADMINUS: lambda stanvor: reset(stanvor),
+    nk.ESC:          lambda stanvor: stanvor.reset(),
+    nk.SHF_PADMINUS: lambda stanvor: stanvor.reset(),
     nk.SHF_ENTER:    lambda stanvor: restart_stanvor(stanvor), # PADENTER..
     nk.CTL_PADSLASH: lambda stanvor: set_search(stanvor),
     nk.ALT_PADSLASH: lambda stanvor: switch_search(stanvor.srch),

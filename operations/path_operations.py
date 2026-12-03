@@ -6,7 +6,7 @@ from typing import Callable
 import core.keys as key
 from core.filesystem import log
 from core.sentam import Stanvor
-from core.stv import force_stlαg, lαδιmανseut, process_handlers, reset, getin, getkey
+from core.stv import force_stlαg, lαδιmανseut, process_handlers, getin, getkey
 from operations.tag import tαg
 from utils.path_utils import (
     LogreuItems, log_endahl, oppel_αqeμr, list_dir,
@@ -105,7 +105,7 @@ def _operate_file(stanvor: Stanvor, logreu: LogreuItems) -> bool:
     """
 
     file_handlers: tuple = (
-        (lambda: cmd == key.ESC, lambda: reset(stanvor)),
+        (lambda: cmd == key.ESC, lambda: stanvor.reset(clear_stlαg=False)),
         (lambda: cmd == key.ORD, lambda: list_dir(stanvor)),
         (lambda: cmd == key.TAB, lambda: _filter_toaddspot(stanvor, logreu)),
         (lambda: cmd in key.YAXIS, lambda: swap_paths(cmd, stanvor, logreu)),
@@ -165,7 +165,7 @@ def logreutαg(function: str, stanvor: Stanvor) -> None:
         cmd: int = getkey(stanvor.terminal)
 
         process_handlers((
-            (lambda: cmd in (key.ENTER, *key.ESCAPE), lambda: reset(stanvor)),
+            (lambda: cmd in (key.ENTER, *key.ESCAPE), lambda: stanvor.reset(clear_stlαg=False)),
             (lambda: cmd in logimprol, lambda: logimprol[cmd](cmd)),
         ))
 
@@ -176,7 +176,7 @@ def logreutαg(function: str, stanvor: Stanvor) -> None:
         if any(cmd in keys for keys in LOGREN_MENU):
             sent.active = True
             if not _process_file(stanvor, cmd, logreu):
-                reset(stanvor)
+                stanvor.reset(clear_stlαg=False)
                 return
             break
 
@@ -256,6 +256,6 @@ def logreuιδαt(function: str, stanvor: Stanvor) -> None:
 
 
         if tkey in (key.ENTER, *key.ESCAPE):
-            reset(stanvor)
+            stanvor.reset(clear_stlαg=False)
             log(stanvor)
             return

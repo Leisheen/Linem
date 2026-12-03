@@ -137,22 +137,6 @@ def set_filedata(stanvor: Stanvor) -> None:
 
 
 # -- INTERFACE --
-def reset(stanvor: Stanvor) -> None:
-    """
-    Reset Stαuνor variables.
-    The idea is to make it a method of the Stanvor object,
-    and write it cleaner if possible.
-    """
-
-    stanvor.ιdeu = STANVOR
-    stanvor.sent.clear()
-    stanvor.stvl.clear()
-    stanvor.filedata.clear()
-    stanvor.logαm.stat = False
-    stanvor.srch.on = False
-    stanvor.logαm.nlog = 0
-
-
 def process_handlers(handlers: tuple, *args, **kwargs) -> bool:
     """
     TEMPORAL
