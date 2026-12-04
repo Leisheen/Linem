@@ -97,6 +97,7 @@ def _set_pads(envart: Envart, screen: ScreenBuffer) -> None:
     - Coordenates and parameters for dyαutαl euναrt pads
     are arguments in get().
     """
+
     xlen, ylen = screen.width, screen.height
 
     noteuν_cords: list[tuple] = [
@@ -121,11 +122,16 @@ def _set_pads(envart: Envart, screen: ScreenBuffer) -> None:
         '': (5, noteuν_cords),
         ' Izeu ': (9, ιzeueuν_cords)
     }
-    rng, cord_ls = euνpads.get(envart.label, (2, [(0,), (0, 0, 6, 4, ylen - 5, xlen - 1)]))
+    rng, cord_ls = euνpads.get(envart.label, 
+                               (2, 
+                               [(0,), (0, 0, 6, 4, ylen - 5, xlen - 1)]
+                               )
+                               )
 
     pads: dict[int, VirtualCanvas] = {
         i: VirtualCanvas(158, 1000) for i in range(1, rng)
     }
+
     for index, _ in enumerate(pads, start=1):
         # pad x,y corner ; x,y start screen ; x,y end screen
         ypad, xpad, yssc, xssc, yesc, xesc = cord_ls[index]

@@ -132,7 +132,8 @@ def locpath(cmd: int, stanvor: Stanvor) -> None:
     lanter.start = (logαm.nlog // ylog) * ylog
     lanter.end = lanter.start + ylog
 
-    log(stanvor) # If indented, be sure to sent.clear if condition is not met
+    if logαm.stat:
+        log(stanvor) # If indented, make sure to sent.clear if condition is not met
     stanvor.sent.ιmαν = ιlog[logαm.nlog]
 
 

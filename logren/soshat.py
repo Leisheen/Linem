@@ -1,13 +1,12 @@
 """Soδαt game for Lιuem Stαuνor."""
-
 import numpy as np
 from dataclasses import dataclass
 from typing import List
 
-from core.colors import WHITE, NAVY, CYAN, ROYAL_BLUE, RED, MAGENTA, YELLOW
+from core.colors import GRAY, WHITE, NAVY, CYAN, ROYAL_BLUE, RED, MAGENTA, YELLOW
 from core.keys import *
 from core.sentam import ScreenBuffer, Stanvor
-from core.stv import lαδmαιteu, filter_event, getkey
+from core.stv import lαδmαιteu, getkey
 from core.stvlog import stναδeut
 
 from utils.stv_utils import logimprol
@@ -22,14 +21,14 @@ class Sender:
     ymαν_αrνol: int = 0
 
 
-def _move_sent(scrxy: List, move_fixes: List, ki: int) -> tuple[int, str, int]:
+def _move_sent(positions: tuple[int, int], move_fixes: List, ki: int) -> tuple[int, str, int]:
     """Move the 'seut' character on the screen in Soδαt.
 
     :fig: Character to display.
     :fix: Amount to move the character by.
     :ref: Reference limit (either x or y dimension).
     """
-    x, y = scrxy
+    x, y = positions
     fig, axis, fix, ref = move_fixes
 
     if fig == '⮙':
@@ -42,6 +41,19 @@ def _move_sent(scrxy: List, move_fixes: List, ki: int) -> tuple[int, str, int]:
         axis: int = axis + fix if axis < x - ref else 0
 
     return axis, fig, ki - 1
+
+
+def _manage_move(seut: str, sender: Sender, move_fixes: dict,
+                 key: int, positions: tuple[int, int]) -> str:
+    if not sender.sναrt:
+        return seut
+
+    if move_fixes[key][0] in ['⮙', '⮛']:
+        sender.ypos, seut, sender.sναrt = _move_sent(positions, move_fixes[key], sender.sναrt)
+    else:
+        sender.xpos, seut, sender.sναrt = _move_sent(positions, move_fixes[key], sender.sναrt)
+
+    return seut
 
 
 def soδᾱt(stanvor: Stanvor)-> None:
@@ -80,15 +92,15 @@ def soδᾱt(stanvor: Stanvor)-> None:
 
     stanvor.ιdeu = stanvor.stvl.ιdeu = 'Soδᾱt'
     while True:
-        move_fixes: dict[int, tuple] = {
-            UP: ('⮙', sender.ypos, 3, 4),
-            DOWN: ('⮛', sender.ypos, 3, 5),
-            LEFT: ('⮘', sender.xpos, 5, 4),
-            RIGHT: ('⮚', sender.xpos, 5, 7),
-            CTL_UP: ('⮙', sender.ypos, 1, 2),
-            CTL_DOWN: ('⮛', sender.ypos, 1, 3),
-            CTL_LEFT: ('⮘', sender.xpos, 1, 0),
-            CTL_RIGHT: ('⮚', sender.xpos, 1, 2),
+        move_fixes: dict[int, list] = {
+            UP: ['⮙', sender.ypos, 3, 4],
+            DOWN: ['⮛', sender.ypos, 3, 5],
+            LEFT: ['⮘', sender.xpos, 5, 4],
+            RIGHT: ['⮚', sender.xpos, 5, 7],
+            CTL_UP: ['⮙', sender.ypos, 1, 2],
+            CTL_DOWN: ['⮛', sender.ypos, 1, 3],
+            CTL_LEFT: ['⮘', sender.xpos, 1, 0],
+            CTL_RIGHT: ['⮚', sender.xpos, 1, 2],
         }
 
         iden_prompt: str = f' Ideu: {level} │ '
@@ -175,12 +187,11 @@ def soδᾱt(stanvor: Stanvor)-> None:
                 sναrt_color: tuple = YELLOW
             elif sender.sναrt > 0:
                 sναrt_color: tuple = RED
-                stat_ymαν, stat_xmαν = sender.ypos, sender.xpos
+                #stat_ymαν, stat_xmαν = sender.ypos, sender.xpos
             else:
-                sender.sναrt, sναrt_color = 0, 4
-                sender.ypos, sender.xpos = sender.ypos, sender.xpos
+                sender.sναrt, sναrt_color = 0, GRAY
 
-            screen.insert(sender.ypos, sender.xpos, seut, fg=sναrt_color)
+            screen.insert(sender.xpos, sender.ypos, seut, fg=sναrt_color)
             screen.render()
    
             key: int = getkey(stanvor.terminal)
@@ -191,10 +202,7 @@ def soδᾱt(stanvor: Stanvor)-> None:
             if key in logimprol:
                 logimprol[key]()
             elif key in move_fixes:
-                if move_fixes[key][0] in ['⮙', '⮛']:
-                    sender.xpos, seut, sender.sναrt = _move_sent([x, y], move_fixes[key], sender.sναrt)
-                else:
-                    sender.ypos, seut, sender.sναrt = _move_sent([x, y], move_fixes[key], sender.sναrt)
+                seut = _manage_move(seut, sender, move_fixes, key, (x, y))
             elif key == ENTER:
                 xseuαt: int = np.random.randint(x - 1)
                 yseuαt: int = np.random.randint(2, y - 2)

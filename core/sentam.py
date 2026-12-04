@@ -100,8 +100,17 @@ class ScreenBuffer:
                 tab_space: int = tab_width - (xpos % tab_width)
 
                 for _ in range(tab_space):
+                    if 0 <= xpos < self.width and 0 <= ypos < self.height:
+                        self.buffer[ypos][xpos] = (' ', fg, bg)
                     xpos += 1
-                    self.buffer[ypos][xpos] = (' ', fg, bg)
+
+                    if xpos >= self.width:
+                        xpos = 0
+                        ypos += 1
+                    if ypos >= self.height:
+                        ypos = self.height - 1
+                        xpos = 0
+                continue
 
             if 0 <= xpos < self.width and 0 <= ypos < self.height:
                 self.buffer[ypos][xpos] = (char, fg, bg)
@@ -214,6 +223,16 @@ class VirtualCanvas:
             if char == '\n':
                 ypos += 1
                 xpos = start_x
+                continue
+            if char == '\t':
+                tab_width: int = 4
+                tab_space: int = tab_width - (xpos % tab_width)
+
+                for _ in range(tab_space):
+                    self.set_cell(xpos, ypos, " ", fg, bg)
+                    xpos += 1
+                continue
+
             else:
                 self.set_cell(xpos, ypos, char, fg, bg)
                 xpos += 1
@@ -229,6 +248,7 @@ class VirtualCanvas:
         dest: are the coords where it appears on the physical screen.
         src: are the coords for the camera view window inside the pad.
         """
+
         for sy in range(view_height):
             for sx in range(view_width):
                 canvas_x = src_x + sx
